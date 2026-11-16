@@ -17,11 +17,11 @@ public class KeycloakConfig {
     private final String keycloakAdminClientSecret;
     private final String keycloakClientClientId;
 
-    public KeycloakConfig(@Value("${spexregister.keycloak.url}") final String keycloakUrl,
-                          @Value("${spexregister.keycloak.realm}") final String keycloakRealm,
-                          @Value("${spexregister.keycloak.admin.client-id}") final String keycloakAdminClientId,
-                          @Value("${spexregister.keycloak.admin.client-secret}") final String keycloakAdminClientSecret,
-                          @Value("${spexregister.keycloak.client.client-id}") final String keycloakClientClientId) {
+    public KeycloakConfig(@Value("${fgv-spexregister.keycloak.url}") final String keycloakUrl,
+                          @Value("${fgv-spexregister.keycloak.realm}") final String keycloakRealm,
+                          @Value("${fgv-spexregister.keycloak.admin.client-id}") final String keycloakAdminClientId,
+                          @Value("${fgv-spexregister.keycloak.admin.client-secret}") final String keycloakAdminClientSecret,
+                          @Value("${fgv-spexregister.keycloak.client.client-id}") final String keycloakClientClientId) {
         this.keycloakUrl = keycloakUrl;
         this.keycloakRealm = keycloakRealm;
         this.keycloakAdminClientId = keycloakAdminClientId;

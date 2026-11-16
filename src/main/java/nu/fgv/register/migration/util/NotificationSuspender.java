@@ -23,11 +23,11 @@ public class NotificationSuspender {
 
     private final Keycloak keycloakAdminClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
-    @Value("${spexregister.keycloak.realm}")
+    @Value("${fgv-spexregister.keycloak.realm}")
     private String keycloakRealm;
-    @Value("${spexregister.keycloak.admin.client-id}")
+    @Value("${fgv-spexregister.keycloak.admin.client-id}")
     private String keycloakAdminClientId;
-    @Value("${spexregister.keycloak.notification-listener}")
+    @Value("${fgv-spexregister.keycloak.notification-listener}")
     private String notificationListener;
 
     public NotificationSuspender(final Keycloak keycloakAdminClient) {

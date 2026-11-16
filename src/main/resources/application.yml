@@ -16,7 +16,7 @@ spring:
       enabled: true
     script:
       enabled: true
-spexregister:
+fgv-spexregister:
   crypto:
     secret-key: ${SECRET_KEY:${API_SECRET_KEY}}
   keycloak:
@@ -26,6 +26,6 @@ spexregister:
       client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:fgv-admin}
       client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:${API_KEYCLOAK_ADMIN_CLIENT_SECRET}}
     client:
-      client-id: ${KEYCLOAK_CLIENT_CLIENT_ID:spexregister}
+      client-id: ${KEYCLOAK_CLIENT_CLIENT_ID:fgv-spexregister}
     pending-approval-group: pending-approval
     notification-listener: fgv-admin-notification

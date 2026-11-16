@@ -32,9 +32,9 @@ public class UserWriter extends AbstractWriter implements Writer {
 
     private final Keycloak keycloakAdminClient;
     private final String keycloakClientId;
-    @Value("${spexregister.keycloak.realm}")
+    @Value("${fgv-spexregister.keycloak.realm}")
     private String keycloakRealm;
-    @Value("${spexregister.keycloak.pending-approval-group}")
+    @Value("${fgv-spexregister.keycloak.pending-approval-group}")
     private String pendingApprovalGroup;
 
     protected UserWriter(@Qualifier("targetJdbcTemplate") final JdbcTemplate jdbcTemplate,
