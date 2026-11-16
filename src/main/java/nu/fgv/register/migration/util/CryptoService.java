@@ -23,7 +23,7 @@ public class CryptoService {
 
     private final SecretKeySpec key;
 
-    public CryptoService(@Value("${fgv-spexregister.crypto.secret-key}") final String secretKey) {
+    public CryptoService(@Value("${spexregister.crypto.secret-key}") final String secretKey) {
         this.key = new SecretKeySpec(secretKey.getBytes(StandardCharsets.UTF_8), "AES");
     }
 
