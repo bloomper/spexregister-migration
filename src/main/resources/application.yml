@@ -10,7 +10,7 @@ spring:
     target:
       url: ${TARGET_DATABASE_URL:jdbc:mysql://localhost:3306/spexregister}
       username: ${TARGET_DATABASE_USERNAME:spexregister}
-      password: ${TARGET_DATABASE_PASSWORD:${FGV_SPEXREGISTER_MYSQL_USER_PASSWORD}}
+      password: ${TARGET_DATABASE_PASSWORD:${MYSQL_USER_PASSWORD}}
   shell:
     interactive:
       enabled: true
