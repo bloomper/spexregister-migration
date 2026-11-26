@@ -1,0 +1,22 @@
+TODO
+----
+
+fTjWnZr4u7x!A%D*G-KaPdSgVkXp2s5v
+spexregister
+
+
+- <spex>/Allmänt/Poster i Spexet/**	skip			Spexregister's own migration
+
+Medlemskap (fgv-membership-spec 5.9, spexregister-spec docs/base-data-and-memberships.md 5.4)
+--------------------------------------------------------------------------------------------
+- FGV memberships (spexare, year) must be carried into Medlemskap once, as part of building the first database. Not
+  done: this project is not in shape yet.
+- Each becomes a PAID membership in Medlemskap, how = MIGRATED. Insert into Medlemskap's tables `membership` (id UUIDv7,
+  spexare_id = Spexregister's spexare uuid, type 'FGV', membership_year, lifetime false, status 'PAID', how 'MIGRATED',
+  created_at, updated_at) and one `membership_change` row per membership (kind 'UPSERT', same fields) so that
+  Spexregister's first pull sees them. Skip rows that exist (unique: spexare_id, type, membership_year).
+- Life members are not known from the old data: the board marks them in Medlemskap afterwards, from FGV's own list.
+- Do NOT write FGV memberships into Spexregister's `membership` table here: Spexregister's copy comes from Medlemskap's
+  feed. CING and other external memberships go into Spexregister as before.
+- Check afterwards: Medlemskap's `medlemskapFgvMemberships` in Spexregister vs Medlemskap's data; the first pull must
+  change nothing.

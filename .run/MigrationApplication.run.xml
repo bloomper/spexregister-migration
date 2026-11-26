@@ -5,7 +5,7 @@
       <param>
         <option name="enabled" value="true" />
         <option name="name" value="SOURCE_DATABASE_PASSWORD" />
-        <option name="value" value="TODO" />
+        <option name="value" value="spexregister" />
       </param>
     </additionalParameters>
     <module name="spexregister-migration.main" />
@@ -13,7 +13,7 @@
       <option name="environmentVariables" />
     </selectedOptions>
     <option name="SPRING_BOOT_MAIN_CLASS" value="nu.fgv.register.migration.MigrationApplication" />
-    <option name="VM_PARAMETERS" value="-Djavax.net.ssl.trustStore=$PROJECT_DIR$/../fgv-infra-deploy/local/.docker/caddy/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit" />
+    <option name="VM_PARAMETERS" value="-Djavax.net.ssl.trustStore=$PROJECT_DIR$/../../fgv-infra-deploy/local/.docker/caddy/truststore.p12 -Djavax.net.ssl.trustStorePassword=changeit" />
     <method v="2">
       <option name="Make" enabled="true" />
     </method>
