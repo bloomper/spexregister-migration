@@ -35,4 +35,9 @@ public class NewsReader extends AbstractReader implements Reader {
                 });
     }
 
+
+    @Override
+    public int order() {
+        return 6;
+    }
 }

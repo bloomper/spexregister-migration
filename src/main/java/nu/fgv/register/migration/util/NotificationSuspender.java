@@ -23,14 +23,14 @@ public class NotificationSuspender {
 
     private final Keycloak keycloakAdminClient;
     private final ObjectMapper objectMapper = new ObjectMapper();
-    @Value("${spexregister.keycloak.realm}")
+    @Value("${migration.keycloak.realm}")
     private String keycloakRealm;
-    @Value("${spexregister.keycloak.admin.client-id}")
+    @Value("${migration.keycloak.admin-client-id}")
     private String keycloakAdminClientId;
-    @Value("${spexregister.keycloak.notification-listener}")
+    @Value("${migration.keycloak.notification-listener}")
     private String notificationListener;
 
-    public NotificationSuspender(final Keycloak keycloakAdminClient) {
+    public NotificationSuspender(@org.springframework.context.annotation.Lazy final Keycloak keycloakAdminClient) {
         this.keycloakAdminClient = keycloakAdminClient;
     }
 

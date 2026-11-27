@@ -1,31 +1,48 @@
 spring:
-  config:
-    import: optional:configtree:${SPEXREGISTER_SERVER}/.docker/secrets/
+  main:
+    web-application-type: none
+    banner-mode: off
   datasource:
+    # Spexregister 1.x, read only
     source:
       driver-class-name: com.mysql.jdbc.Driver
       url: ${SOURCE_DATABASE_URL:jdbc:mysql://localhost:3307/spexregister?useSSL=false}
       username: ${SOURCE_DATABASE_USERNAME:spexregister}
       password: ${SOURCE_DATABASE_PASSWORD}
-    target:
-      url: ${TARGET_DATABASE_URL:jdbc:mysql://localhost:3306/spexregister}
-      username: ${TARGET_DATABASE_USERNAME:spexregister}
-      password: ${TARGET_DATABASE_PASSWORD:${MYSQL_USER_PASSWORD}}
-  shell:
-    interactive:
-      enabled: true
-    script:
-      enabled: true
-spexregister:
-  crypto:
-    secret-key: ${SECRET_KEY:${API_SECRET_KEY}}
+
+migration:
+  # The key Spexregister 1.x encrypted personal identity numbers with
+  source-encryption-key: ${SOURCE_ENCRYPTION_KEY:}
+  # Where Spexregister 1.x served its uploaded pictures
+  source-files-url: ${SOURCE_FILES_URL:https://register.fgv.nu/system}
+  # Mapping, proposals, downloaded images, results and ids. It holds personal data: never commit it, and delete it
+  # when the migration is done
+  work-root: ${WORK_ROOT:./work}
+  # Keycloak's token endpoint and the client fgv-spexregister-migration (IMPORT on fgv-spexregister and fgv-membership)
+  token-url: ${KEYCLOAK_TOKEN_URL:https://auth.fgv.local.nu:8443/auth/realms/fgv/protocol/openid-connect/token}
+  client-id: ${KEYCLOAK_CLIENT_ID:fgv-spexregister-migration}
+  client-secret: ${KEYCLOAK_CLIENT_SECRET:}
+  # The applications' APIs: GraphQL at <url>/api/graphql, import files at <url>/api/import/files/<sha256>.
+  # Spexipedia is only read, through its public API.
+  apps:
+    spexipedia: ${SPEXIPEDIA_API_URL:https://api.spexipedia.fgv.local.nu:8443}
+    spexregister: ${SPEXREGISTER_API_URL:https://api.register.fgv.local.nu:8443}
+    medlemskap: ${MEMBERSHIP_API_URL:https://api.membership.fgv.local.nu:8443}
+  # Records per call of importBatch (the APIs take at most 500)
+  batch-size: 200
+  # Membership types that are Medlemskap's; the others stay in Spexregister
+  internal-membership-types: FGV
+  # Keycloak, for the users' accounts (as in Spexregister 1.x's users) through the admin client fgv-admin
   keycloak:
     url: ${KEYCLOAK_URL:https://auth.fgv.local.nu:8443/auth}
     realm: ${KEYCLOAK_REALM:fgv}
-    admin:
-      client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:fgv-admin}
-      client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:${API_KEYCLOAK_ADMIN_CLIENT_SECRET}}
-    client:
-      client-id: ${KEYCLOAK_CLIENT_CLIENT_ID:fgv-spexregister}
+    admin-client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:fgv-admin}
+    admin-client-secret: ${KEYCLOAK_ADMIN_CLIENT_SECRET:}
+    client-id: ${KEYCLOAK_CLIENT_CLIENT_ID:fgv-spexregister}
     pending-approval-group: pending-approval
     notification-listener: fgv-admin-notification
+
+logging:
+  level:
+    root: warn
+    nu.fgv.register.migration: info

@@ -23,33 +23,35 @@ repositories {
 	mavenCentral()
 }
 
-ext {
-	set('springShellVersion', "3.4.1")
-}
-
 dependencies {
+	// The old database is read directly; everything is written through the applications' import APIs
 	implementation 'org.springframework.boot:spring-boot-starter-jdbc'
-	implementation 'org.springframework.boot:spring-boot-starter-thymeleaf'
-	implementation 'org.springframework.boot:spring-boot-starter-web'
-	implementation 'org.springframework.shell:spring-shell-starter'
+	implementation 'org.springframework.boot:spring-boot-starter-json'
+	implementation 'org.springframework:spring-web'
+	// Keycloak accounts for the old users, with their legacy password hashes, and the notification listener
 	implementation 'org.keycloak:keycloak-admin-client:26.0.12'
 	implementation 'commons-validator:commons-validator:1.10.1'
 
 	compileOnly 'org.projectlombok:lombok'
 
+	// Spexregister 1.x runs MySQL 5
 	runtimeOnly 'mysql:mysql-connector-java:5.1.49'
-	runtimeOnly 'com.mysql:mysql-connector-j'
+	// The old personal identity numbers were encrypted by Ruby's OpenSSL, and only Ruby decrypts them the same way
 	runtimeOnly 'org.jruby:jruby:9.4.14.0'
 
 	annotationProcessor 'org.projectlombok:lombok'
-}
 
-dependencyManagement {
-	imports {
-		mavenBom "org.springframework.shell:spring-shell-dependencies:${springShellVersion}"
-	}
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+	testCompileOnly 'org.projectlombok:lombok'
+	testAnnotationProcessor 'org.projectlombok:lombok'
 }
 
 tasks.named('test') {
 	useJUnitPlatform()
+}
+
+bootRun {
+	// Arguments come from the command line: ./gradlew bootRun --args='propose'
+	workingDir = project.rootDir
 }

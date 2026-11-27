@@ -1,0 +1,84 @@
+# spexregister-migration
+
+The one-time migration of Spexregister 1.x (the old MySQL database) into Spexregister, and of its FGV memberships into
+Medlemskap, while their first databases are built. Design: `spexregister-spec/docs/migration.md`.
+
+It reads only the old database directly. Everything is written through the applications' **import APIs** as the
+service account `fgv-spexregister-migration` (`IMPORT` on `fgv-spexregister` and `fgv-membership`), so no code here
+knows their tables, like `fgv-content-migration` and `fgv-revival-migration`. Keycloak accounts for the old users are
+made with the admin client `fgv-admin`, with their legacy password hashes.
+
+Base data (spex, revivals, categories, tasks) is not migrated: Spexipedia starts with it, with fixed ids, and
+Spexregister gets it from Spexipedia's feed. The old spex and tasks are only **mapped** to Spexipedia's.
+
+Archive this repo when the migration is done.
+
+## Steps
+
+```
+map                           match the old spex, revivals and tasks to Spexipedia's     → work/mapping.tsv
+propose                       the records for Spexregister and Medlemskap                 → work/proposals/<app>.json
+(by hand)                     read the mapping and the proposals' notes, add rules, propose again
+try spexregister              a dry run through Spexregister's import API                  → work/results/spexregister-dry-run.json
+apply spexregister            Keycloak accounts, then tags, spexare, partners, activities, news, users
+                                                                                             → work/results/spexregister.json, work/ids/spexregister.json
+try medlemskap                a dry run of the FGV memberships
+apply medlemskap              the FGV memberships, for the spexare Spexregister made       → work/results/medlemskap.json
+check                         the old database's counts against what was applied          → work/check.md
+forget <app> <source prefix>  remove what an import made that nobody changed, to start again
+```
+
+Before `map`: Spexipedia runs with its base data, and Spexregister runs and has pulled Spexipedia's feed (*Admin →
+Maintenance*). After `apply medlemskap`, Spexregister pulls Medlemskap's feed; compare its `medlemskapFgvMemberships`
+with Medlemskap's members.
+
+Every step can be run again. Source keys (`spexregister1:spexare:<old id>`, ...) make the applications update what they
+made and leave alone what someone has changed since (`KEPT`). A spexare in the proposal that should not be migrated:
+set `"_skip": true` on its record. Keys starting with `_` are notes and are never sent.
+
+## Rules
+
+`src/main/resources/rules/spex.tsv` and `tasks.tsv` (old id, Spexipedia id, note) say what the names cannot: a spex
+whose year and title, or a revival whose parent and year, match nothing or more than one in Spexipedia, and a task
+whose category and name do. A file of the same name in `work/rules/` replaces the built-in one without a build.
+`propose` stops while a spex or task that an activity uses maps to nothing.
+
+## Running
+
+Locally, against the local stack (`fgv-infra-deploy`) and a copy of the old database on port 3307:
+
+```shell
+SOURCE_DATABASE_PASSWORD=… SOURCE_ENCRYPTION_KEY=… \
+KEYCLOAK_CLIENT_SECRET=… KEYCLOAK_ADMIN_CLIENT_SECRET=… \
+./gradlew bootRun --args='map'
+```
+
+| Variable                                   | What                                                                    |
+|--------------------------------------------|-------------------------------------------------------------------------|
+| `SOURCE_DATABASE_URL`, `_USERNAME`, `_PASSWORD` | The old database                                                   |
+| `SOURCE_ENCRYPTION_KEY`                    | The key the old database encrypted personal identity numbers with      |
+| `SOURCE_FILES_URL`                         | Where the old pictures are served (default `https://register.fgv.nu/system`) |
+| `KEYCLOAK_TOKEN_URL`, `KEYCLOAK_CLIENT_SECRET` | `fgv-spexregister-migration`                                         |
+| `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_ADMIN_CLIENT_SECRET` | `fgv-admin`, for the users' accounts                  |
+| `SPEXIPEDIA_API_URL`, `SPEXREGISTER_API_URL`, `MEMBERSHIP_API_URL` | The applications' APIs                             |
+| `WORK_ROOT`                                | Where the work files go (default `./work`)                             |
+
+For the run:
+
+- Spexregister and Medlemskap must accept the client's tokens: add `fgv-spexregister-migration` to their
+  `API_SECURITY_AUTHORIZED_PARTIES`.
+- `fgv-admin` needs `realm-management: manage-events` to turn the notification listener off while accounts are made,
+  so that nobody is emailed; `apply spexregister` says how when it is missing.
+
+`work/` holds personal data (names, addresses, personal identity numbers, password hashes): it is never committed,
+and is deleted from the machine when the migration is done.
+
+## Tests
+
+`./gradlew test`.
+
+## When the migration is done
+
+Disable the client `fgv-spexregister-migration` in Keycloak (*Clients → fgv-spexregister-migration*, *Enabled* off),
+take it out of the applications' `API_SECURITY_AUTHORIZED_PARTIES`, remove `manage-events` from `fgv-admin` again, and
+delete `work/`.
