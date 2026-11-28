@@ -11,6 +11,9 @@ import java.util.Map;
  *
  * @param sourceEncryptionKey     the key Spexregister 1.x encrypted personal identity numbers with
  * @param sourceFilesUrl          where Spexregister 1.x served its uploaded pictures
+ * @param archiveRoot             the copy of FGV's file archive, for its Poster i Spexet and character sheets; blank to
+ *                                leave them out
+ * @param actorTaskId             Spexipedia's task for actors
  * @param workRoot                the mapping, proposals, images, results and ids; holds personal data
  * @param tokenUrl                Keycloak's token endpoint
  * @param clientId                the client {@code fgv-spexregister-migration}
@@ -21,7 +24,8 @@ import java.util.Map;
  * @param keycloak                Keycloak's admin API, for the users' accounts
  */
 @ConfigurationProperties("migration")
-public record MigrationProperties(String sourceEncryptionKey, String sourceFilesUrl, Path workRoot, String tokenUrl,
+public record MigrationProperties(String sourceEncryptionKey, String sourceFilesUrl, String archiveRoot,
+                                  String actorTaskId, Path workRoot, String tokenUrl,
                                   String clientId, String clientSecret, Map<String, String> apps, int batchSize,
                                   List<String> internalMembershipTypes, Keycloak keycloak) {
 

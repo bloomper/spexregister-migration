@@ -8,6 +8,10 @@ service account `fgv-spexregister-migration` (`IMPORT` on `fgv-spexregister` and
 knows their tables, like `fgv-content-migration` and `fgv-revival-migration`. Keycloak accounts for the old users are
 made with the admin client `fgv-admin`, with their legacy password hashes.
 
+It also reads the two kinds of sheet in FGV's file archive that `fgv-content-migration` leaves to it: *Poster i Spexet*
+(who held which task) and the characters' *Spelad av* (who played whom). They add activities and actors' characters
+to the spexare the old database has; nobody is created from them.
+
 Base data (spex, revivals, categories, tasks) is not migrated: Spexipedia starts with it, with fixed ids, and
 Spexregister gets it from Spexipedia's feed. The old spex and tasks are only **mapped** to Spexipedia's.
 
@@ -18,7 +22,8 @@ Archive this repo when the migration is done.
 ```
 map                           match the old spex, revivals and tasks to Spexipedia's     → work/mapping.tsv
 propose                       the records for Spexregister and Medlemskap                 → work/proposals/<app>.json
-(by hand)                     read the mapping and the proposals' notes, add rules, propose again
+                              and what became of the archive's rows                         → work/archive-*.tsv
+(by hand)                     read the mapping, the proposals' notes and work/archive-*.tsv, add rules, propose again
 try spexregister              a dry run through Spexregister's import API                  → work/results/spexregister-dry-run.json
 apply spexregister            Keycloak accounts, then tags, spexare, partners, activities, news, users
                                                                                              → work/results/spexregister.json, work/ids/spexregister.json
@@ -43,6 +48,32 @@ whose year and title, or a revival whose parent and year, match nothing or more 
 whose category and name do. A file of the same name in `work/rules/` replaces the built-in one without a build.
 `propose` stops while a spex or task that an activity uses maps to nothing.
 
+### The archive
+
+`propose` writes what became of every row of the archive's sheets:
+
+| File                        | What                                                                                   |
+|-----------------------------|----------------------------------------------------------------------------------------|
+| `work/archive-posts.tsv`    | Every *Poster i Spexet* row: the spexare and task it matched, and whether it is new, already in the register, or why it was left out |
+| `work/archive-played-by.tsv`| Every character with an actor: the spexare and Spexipedia's character, and how it was set |
+| `work/archive-people.tsv`   | The names nobody or several matched, with candidates                                  |
+| `work/archive-tasks.tsv`    | Every spelling of a task and what it became                                            |
+
+- **A spex folder** `<year> <title>` is Spexipedia's original of that year and title, or the only one of that year.
+  `rules/archive-spex.tsv` (folder, Spexipedia id) says the rest.
+- **A task** is Spexipedia's task of that name. `rules/archive-tasks.tsv` (spelling, task) says what the spellings
+  cannot: an id, `Category / Name` or a name, several joined by ` + `, or `skip`. A name several categories have (an
+  instrument) is the one in the orchestra the old database has in that spex.
+- **A person** is a spexare whose nickname or full name, else first name or first name and initial, is the name:
+  first among those the old database has in that spex (for *Spelad av*: its actors there), then in the spex of the two
+  years around it. Exactly one must match. The rest are in `work/archive-people.tsv`: fill in the old spexare id, or
+  `skip`, and save it as `work/rules/archive-people.tsv`. That file names people, so it lives only in `work/`.
+- A row the old database already has gives nothing new. Only rows that match are sent.
+- **Played by** needs Spexipedia's characters, which `fgv-content-migration` makes: run it first. An actor the old
+  database has gets the character on its actor; a spexare it has no actor for in that spex gets an actor of
+  `migration.actor-task-id` (Ensemble / Ensemblist) with vocal *unknown*. *Spelad av (nyupp)* does not say which
+  revival, so it is not migrated.
+
 ## Running
 
 Locally, against the local stack (`fgv-infra-deploy`) and a copy of the old database on port 3307:
@@ -58,6 +89,7 @@ KEYCLOAK_CLIENT_SECRET=… KEYCLOAK_ADMIN_CLIENT_SECRET=… \
 | `SOURCE_DATABASE_URL`, `_USERNAME`, `_PASSWORD` | The old database                                                   |
 | `SOURCE_ENCRYPTION_KEY`                    | The key the old database encrypted personal identity numbers with      |
 | `SOURCE_FILES_URL`                         | Where the old pictures are served (default `https://register.fgv.nu/system`) |
+| `ARCHIVE_ROOT`                             | The copy of FGV's file archive that `fgv-content-migration` reads; the archive's sheets are left out when not set |
 | `KEYCLOAK_TOKEN_URL`, `KEYCLOAK_CLIENT_SECRET` | `fgv-spexregister-migration`                                         |
 | `KEYCLOAK_URL`, `KEYCLOAK_REALM`, `KEYCLOAK_ADMIN_CLIENT_SECRET` | `fgv-admin`, for the users' accounts                  |
 | `SPEXIPEDIA_API_URL`, `SPEXREGISTER_API_URL`, `MEMBERSHIP_API_URL` | The applications' APIs                             |

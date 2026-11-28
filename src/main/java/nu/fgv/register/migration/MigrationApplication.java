@@ -142,6 +142,8 @@ public class MigrationApplication {
                 """);
 
         counts.forEach((kind, n) -> report.append("| %s | %d | %d |%n".formatted(kind, n[0], n[1])));
+        report.append("| archive activity (work/archive-posts.tsv, work/archive-played-by.tsv) | | %d |%n"
+                .formatted(spexregisterIds.keySet().stream().filter(key -> key.startsWith("archive:")).count()));
         report.append("""
 
                 Then compare Spexregister's FGV memberships with Medlemskap's: Spexregister's `medlemskapFgvMemberships`

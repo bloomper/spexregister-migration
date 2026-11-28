@@ -172,7 +172,7 @@ public class BaseDataMapping {
     }
 
     /** Lowercase, without diacritics, punctuation or spacing: "Gustaf E:son Vasa" → "gustafesonvasa". */
-    static String normalize(final String text) {
+    public static String normalize(final String text) {
         if (text == null) {
             return "";
         }

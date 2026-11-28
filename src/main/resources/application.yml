@@ -15,6 +15,12 @@ migration:
   source-encryption-key: ${SOURCE_ENCRYPTION_KEY:}
   # Where Spexregister 1.x served its uploaded pictures
   source-files-url: ${SOURCE_FILES_URL:https://register.fgv.nu/system}
+  # The copy of FGV's file archive that fgv-content-migration reads (its spex folders "<year> <title>"), for the
+  # Poster i Spexet and character sheets; left out when not set
+  archive-root: ${ARCHIVE_ROOT:}
+  # Spexipedia's task for the actors (Ensemble / Ensemblist), for characters the archive names an actor of that the old
+  # database has no actor for
+  actor-task-id: ${ACTOR_TASK_ID:4d95efdf-539d-3bf9-a604-b7ef53ba9927}
   # Mapping, proposals, downloaded images, results and ids. It holds personal data: never commit it, and delete it
   # when the migration is done
   work-root: ${WORK_ROOT:./work}

@@ -31,6 +31,8 @@ dependencies {
 	// Keycloak accounts for the old users, with their legacy password hashes, and the notification listener
 	implementation 'org.keycloak:keycloak-admin-client:26.0.12'
 	implementation 'commons-validator:commons-validator:1.10.1'
+	// The archive's Poster i Spexet and character sheets
+	implementation 'org.apache.poi:poi-ooxml:5.4.1'
 
 	compileOnly 'org.projectlombok:lombok'
 

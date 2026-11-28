@@ -1,0 +1,46 @@
+# Spelling in the archive's Poster i Spexet sheets	Spexipedia task	note
+# For spellings that are not the name of a task in Spexipedia. The task is an id, "Category / Name" or a name (a name
+# several categories have is the one of the orchestra the old database has in the spex); several are joined by " + ",
+# and skip leaves the rows out. A file of the same name in work/rules/ replaces this one.
+Ensemble	Ensemble / Ensemblist
+stämma	skip	a voice part, not a task
+Festdirekteur	Festdirecteur
+Sömmerskor	Sömmerska
+Inspicientass.	Inspicientassistent
+Förphattare	Författare
+Regissör	Regisseur
+Costymeur	Costumeur
+Costymeurchef	Costumeurchef
+PR	PR-chef
+1:a Fiol	Violin 1
+2:a Fiol	Violin 2
+Violinist	Violin 1
+Basfiol	Bas
+Basist	Bas
+Pianeur	Pianör
+Piano	Pianör
+Tuba	Bastuba
+Altfiol	Viola
+Altviolin	Viola
+Violist	Viola
+Tenorsax	Saxofon
+Saxofoner	Saxofon
+Batteriör	Trummor
+Cellist	Cello
+Gitarrist	Gitarr
+Band	Bandet / Okänt	in the band, instrument not given
+Bandet Saxofonist	Bandet / Saxofon
+Bandet Gitarrist	Bandet / Gitarr
+Bandet Pianeur	Bandet / Pianör
+Bandet Trombonist	Bandet / Trombon
+Bandet Trummis	Bandet / Trummor
+Kapellmästare & batterieur	Kapellmästare + Trummor
+Kapellmästare Trummor	Kapellmästare + Trummor
+Pianeur Tillika Kapellmästare	Pianör + Kapellmästare
+Pianeur & Trumpet	Pianör + Trumpet
+Tuba/trombon	Bastuba + Trombon
+Trumpet/Althorn	Trumpet + Althorn
+Fiol/Viola	Fiol + Viola
+Altsax&Klarinett	Altsaxofon + Klarinett
+Oboist/saxofonist	Oboe + Saxofon
+Klarinettist/saxofonist	Klarinett + Saxofon

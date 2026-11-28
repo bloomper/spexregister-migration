@@ -4,8 +4,11 @@ import lombok.extern.slf4j.Slf4j;
 import nu.fgv.register.migration.MigrationContext;
 import nu.fgv.register.migration.MigrationProperties;
 import nu.fgv.register.migration.apps.Proposal;
+import nu.fgv.register.migration.archive.ArchiveMatcher;
+import nu.fgv.register.migration.archive.ArchiveProposer;
 import nu.fgv.register.migration.basedata.BaseDataMapping;
 import nu.fgv.register.migration.model.Activity;
+import nu.fgv.register.migration.model.Actor;
 import nu.fgv.register.migration.model.Address;
 import nu.fgv.register.migration.model.Spexare;
 import nu.fgv.register.migration.model.TaskActivity;
@@ -35,7 +38,8 @@ import static org.springframework.util.StringUtils.hasText;
 /**
  * Spexregister 1.x's people as records for Spexregister's import API (spexregister-spec, docs/migration.md, 3): tags,
  * then one group per spexare with its activities, then partners, news and users. FGV memberships are left to
- * {@link MedlemskapProposer}.
+ * {@link MedlemskapProposer}. The archive's Poster i Spexet rows and characters' actors ({@link ArchiveProposer}) add to
+ * the spexare's activities.
  */
 @Component
 @Slf4j
@@ -47,16 +51,18 @@ public class SpexregisterProposer {
     private static final Duration DOWNLOAD_TIMEOUT = Duration.ofSeconds(30);
 
     private final MigrationProperties properties;
+    private final ArchiveProposer archive;
     private final HttpClient http = HttpClient.newBuilder()
             .connectTimeout(Duration.ofSeconds(10))
             .followRedirects(HttpClient.Redirect.NEVER)
             .build();
 
-    public SpexregisterProposer(final MigrationProperties properties) {
+    public SpexregisterProposer(final MigrationProperties properties, final ArchiveProposer archive) {
         this.properties = properties;
+        this.archive = archive;
     }
 
-    static String spexareKey(final long id) {
+    public static String spexareKey(final long id) {
         return PREFIX + "spexare:" + id;
     }
 
@@ -64,16 +70,21 @@ public class SpexregisterProposer {
         final List<Proposal.Group> groups = new ArrayList<>();
         final Map<String, String> files = new LinkedHashMap<>();
         final List<String> notes = new ArrayList<>();
+        final Optional<ArchiveMatcher.Result> archived = archive.propose(context, mapping);
+        final Map<Long, List<ArchiveMatcher.CharacterLink>> links = archived.map(ArchiveMatcher.Result::links).orElse(Map.of());
 
+        archived.ifPresent(a -> notes.addAll(a.notes()));
         groups.addAll(groups("tags", "tags", context.getTags().stream()
                 .map(t -> record(PREFIX + "tag:" + t.getId(), "name", t.getName()))
                 .toList()));
 
         for (final Spexare s : context.getSpexare()) {
             final Map<String, List<Map<String, Object>>> records = new LinkedHashMap<>();
+            final List<Map<String, Object>> activities = activities(s, mapping, links, notes);
 
+            archived.map(a -> a.records().get(s.getId())).ifPresent(activities::addAll);
             records.put("spexare", List.of(spexare(s, files, notes)));
-            records.put("activities", activities(s, mapping, notes));
+            records.put("activities", activities);
             groups.add(new Proposal.Group(spexareKey(s.getId()), records, null));
         }
 
@@ -165,9 +176,11 @@ public class SpexregisterProposer {
     }
 
     /**
-     * One record per task the spexare held in a spex; a spex with no task gives one record for the spex alone.
+     * One record per task the spexare held in a spex; a spex with no task gives one record for the spex alone. Actors
+     * get the characters the archive says they played ({@code links}, by task activity).
      */
-    private List<Map<String, Object>> activities(final Spexare s, final BaseDataMapping.Result mapping, final List<String> notes) {
+    private List<Map<String, Object>> activities(final Spexare s, final BaseDataMapping.Result mapping,
+                                                 final Map<Long, List<ArchiveMatcher.CharacterLink>> links, final List<String> notes) {
         final List<Map<String, Object>> records = new ArrayList<>();
         final String spexareKey = spexareKey(s.getId());
 
@@ -196,15 +209,26 @@ public class SpexregisterProposer {
                     continue;
                 }
                 records.add(record(PREFIX + "task-activity:" + ta.getId(), "spexare", spexareKey, "spexId", spexId, "taskId", taskId,
-                        "actors", ta.getActors().stream().map(actor -> {
-                            final Map<String, Object> out = record(null, "vocal", actor.getVocal().getId());
-
-                            putIfText(out, "role", actor.getRole());
-                            return out;
-                        }).toList()));
+                        "actors", actors(ta, links.getOrDefault(ta.getId(), List.of()))));
             }
         }
         return records;
+    }
+
+    /** The task activity's actors, with the characters the archive gives them and the further actors it adds. */
+    private static List<Map<String, Object>> actors(final TaskActivity ta, final List<ArchiveMatcher.CharacterLink> links) {
+        final List<Map<String, Object>> actors = new ArrayList<>();
+
+        for (final Actor actor : ta.getActors()) {
+            final Map<String, Object> out = record(null, "vocal", actor.getVocal().getId());
+
+            putIfText(out, "role", actor.getRole());
+            links.stream().filter(l -> actor.getId().equals(l.actorId())).findFirst().ifPresent(l -> out.put("characterId", l.characterId()));
+            actors.add(out);
+        }
+        links.stream().filter(l -> l.actorId() == null)
+                .forEach(l -> actors.add(record(null, "vocal", l.vocal(), "role", l.role(), "characterId", l.characterId())));
+        return actors;
     }
 
     /**
