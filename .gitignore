@@ -39,3 +39,6 @@ out/
 work/
 LOG_DIR_IS_UNDEFINED/
 spring-shell.log
+
+# Personal notes, never committed
+TODO.txt
