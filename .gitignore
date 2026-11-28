@@ -34,3 +34,11 @@ out/
 
 ### VS Code ###
 .vscode/
+### Migration ###
+# Mapping, proposals, images, results and ids: personal data, never committed
+work/
+LOG_DIR_IS_UNDEFINED/
+spring-shell.log
+
+# Personal notes, never committed
+TODO.txt

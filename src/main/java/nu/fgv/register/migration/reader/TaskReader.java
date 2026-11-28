@@ -47,4 +47,9 @@ public class TaskReader extends AbstractReader implements Reader {
                 });
     }
 
+
+    @Override
+    public int order() {
+        return 4;
+    }
 }

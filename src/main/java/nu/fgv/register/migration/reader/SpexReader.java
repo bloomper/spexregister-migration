@@ -21,7 +21,7 @@ public class SpexReader extends AbstractReader implements Reader {
         super(jdbcTemplate);
     }
 
-    public void read(@Qualifier("sourceJdbcTemplate") final MigrationContext context) {
+    public void read(final MigrationContext context) {
         jdbcTemplate.query("""
                         SELECT s.id AS spexId, s.year AS spexYear, s.spex_category_id AS spexCategoryId, s.created_by AS spexCreatedBy, s.created_at AS spexCreatedAt, s.updated_by AS spexUpdatedBy, s.updated_at AS spexUpdatedAt,
                         sd.id AS spexDetailsId, sd.title AS spexDetailsTitle, sd.poster_file_name AS spexDetailsPosterFileName, sd.poster_content_type AS spexDetailsPosterContentType, sd.created_by AS spexDetailsCreatedBy, sd.created_at AS spexDetailsCreatedAt, sd.updated_by AS spexDetailsUpdatedBy, sd.updated_at AS spexDetailsUpdatedAt
@@ -101,4 +101,9 @@ public class SpexReader extends AbstractReader implements Reader {
                 });
     }
 
+
+    @Override
+    public int order() {
+        return 2;
+    }
 }

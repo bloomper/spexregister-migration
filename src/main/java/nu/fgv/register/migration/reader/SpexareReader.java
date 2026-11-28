@@ -33,11 +33,16 @@ import static org.springframework.util.StringUtils.hasText;
 @Slf4j
 public class SpexareReader extends AbstractReader implements Reader {
 
-    private static final String ENCRYPTION_KEY = "A8AD3BC66E66FC6C255312D70FFA547E1CE8FB8A4382BE961DFFBED0DD45B340";
     private final Invocable invocable;
 
-    protected SpexareReader(@Qualifier("sourceJdbcTemplate") final JdbcTemplate jdbcTemplate) throws ScriptException {
+    private final String encryptionKey;
+    private final String filesUrl;
+
+    protected SpexareReader(@Qualifier("sourceJdbcTemplate") final JdbcTemplate jdbcTemplate,
+                            final nu.fgv.register.migration.MigrationProperties properties) throws ScriptException {
         super(jdbcTemplate);
+        this.encryptionKey = properties.sourceEncryptionKey();
+        this.filesUrl = properties.sourceFilesUrl().replaceAll("/+$", "");
         final ScriptEngineManager manager = new ScriptEngineManager();
         final ScriptEngine engine = manager.getEngineByName("ruby");
         engine.eval(new InputStreamReader(Objects.requireNonNull(getClass().getResourceAsStream("/decrypt.rb"))));
@@ -63,7 +68,7 @@ public class SpexareReader extends AbstractReader implements Reader {
                                     .published(rs.getBoolean("publish_approval"))
                                     .graduation(rs.getString("graduation"))
                                     .comment(rs.getString("comment"))
-                                    .imageUrl(hasText(rs.getString("picture_file_name")) ? String.format("https://register.fgv.nu/system/pictures/%s/original/%s", rs.getLong("id"), encodeUrl(rs.getString("picture_file_name"))) : null)
+                                    .imageUrl(hasText(rs.getString("picture_file_name")) ? String.format("%s/pictures/%s/original/%s", filesUrl, rs.getLong("id"), encodeUrl(rs.getString("picture_file_name"))) : null)
                                     .imageContentType(rs.getString("picture_content_type"))
                                     .addresses(new ArrayList<>())
                                     .memberships(new ArrayList<>())
@@ -388,8 +393,11 @@ public class SpexareReader extends AbstractReader implements Reader {
 
     public Optional<String> decrypt(final String encryptedValue) {
         if (hasText(encryptedValue)) {
+            if (!hasText(encryptionKey)) {
+                throw new IllegalStateException("Set SOURCE_ENCRYPTION_KEY, the key Spexregister 1.x encrypted personal identity numbers with");
+            }
             try {
-                return Optional.ofNullable((String) invocable.invokeFunction("decrypt", Base64.getDecoder().decode(encryptedValue.replaceAll("\\n", "")), ENCRYPTION_KEY));
+                return Optional.ofNullable((String) invocable.invokeFunction("decrypt", Base64.getDecoder().decode(encryptedValue.replaceAll("\\n", "")), encryptionKey));
             } catch (Exception e) {
                 log.error("Error while invoking decrypt", e);
             }
@@ -397,4 +405,9 @@ public class SpexareReader extends AbstractReader implements Reader {
         return Optional.empty();
     }
 
+
+    @Override
+    public int order() {
+        return 7;
+    }
 }

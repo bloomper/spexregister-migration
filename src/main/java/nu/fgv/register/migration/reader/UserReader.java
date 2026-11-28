@@ -48,4 +48,9 @@ public class UserReader extends AbstractReader implements Reader {
                         }));
     }
 
+
+    @Override
+    public int order() {
+        return 8;
+    }
 }
