@@ -53,6 +53,11 @@ tasks.named('test') {
 	useJUnitPlatform()
 }
 
+bootJar {
+	// A fixed name, for bin/migrate.sh
+	archiveFileName = 'spexregister-migration.jar'
+}
+
 bootRun {
 	// Arguments come from the command line: ./gradlew bootRun --args='propose'
 	workingDir = project.rootDir

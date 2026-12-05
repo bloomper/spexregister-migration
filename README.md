@@ -95,6 +95,30 @@ KEYCLOAK_CLIENT_SECRET=… KEYCLOAK_ADMIN_CLIENT_SECRET=… \
 | `SPEXIPEDIA_API_URL`, `SPEXREGISTER_API_URL`, `MEMBERSHIP_API_URL` | The applications' APIs                             |
 | `WORK_ROOT`                                | Where the work files go (default `./work`)                             |
 
+On a server that has Docker but no Java: `./gradlew bootJar`, copy the repo (or just `bin/` and `build/libs/`) there,
+fill in `bin/migrate.env` from `bin/migrate.env.example`, and run `bin/migrate.sh map`, `bin/migrate.sh propose`, …
+The work files go to `work/` next to `bin/` (`WORK_HOST_PATH` to put them elsewhere); `ARCHIVE_HOST_PATH` mounts the
+archive read-only, and the archive's sheets are left out without it.
+
+Against staging, where Cloudflare Access is in front of every hostname: run `bin/migrate.sh` on the staging server, on
+its Docker network, so that it reaches Keycloak and the applications by their container names (a FUSE mount of the
+archive such as sshfs needs `-o allow_other` for Docker to read it):
+
+```shell
+DOCKER_NETWORK=fgv-staging ARCHIVE_HOST_PATH=/mnt/archive bin/migrate.sh map
+```
+
+`bin/migrate.env.example` has the containers' URLs; use the staging clients' secrets. The old database is a dump of
+it, loaded into a MySQL 5.7 container `spexregister1-mysql` on the same network, with the user and password of
+`SOURCE_DATABASE_USERNAME` and `SOURCE_DATABASE_PASSWORD` in `bin/migrate.env` (no port is published on the host):
+
+```shell
+DOCKER_NETWORK=fgv-staging bin/source-db.sh load /path/to/spexregister1.sql.gz
+```
+
+It loads only into an empty database; `bin/source-db.sh remove` deletes the container and its volume, to load again or
+when the migration is done.
+
 For the run:
 
 - Spexregister and Medlemskap must accept the client's tokens: add `fgv-spexregister-migration` to their
@@ -113,4 +137,4 @@ and is deleted from the machine when the migration is done.
 
 Disable the client `fgv-spexregister-migration` in Keycloak (*Clients → fgv-spexregister-migration*, *Enabled* off),
 take it out of the applications' `API_SECURITY_AUTHORIZED_PARTIES`, remove `manage-events` from `fgv-admin` again, and
-delete `work/`.
+delete `work/`. On the server, also `bin/source-db.sh remove` and delete the dump.

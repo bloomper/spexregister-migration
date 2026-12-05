@@ -13,6 +13,11 @@ build/
 .springBeans
 .sts4-cache
 bin/
+!/bin/
+/bin/*
+!/bin/migrate.sh
+!/bin/migrate.env.example
+!/bin/source-db.sh
 !**/src/main/**/bin/
 !**/src/test/**/bin/
 
