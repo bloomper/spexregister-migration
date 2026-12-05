@@ -20,6 +20,22 @@ if [[ -n "$archive" ]]; then
   archive_args=(-e ARCHIVE_ROOT=/archive -v "$archive:/archive:ro")
 fi
 
+# The jar: build/libs/spexregister-migration.jar, or the one jar an older build named after its version
+libs="$here/build/libs"
+jar="$libs/spexregister-migration.jar"
+if [[ ! -f "$jar" ]]; then
+  jars=()
+  for j in "$libs"/spexregister-migration-*.jar; do
+    [[ -f "$j" && "$j" != *-plain.jar ]] && jars+=("$j")
+  done
+  if [[ ${#jars[@]} -ne 1 ]]; then
+    echo "No jar in $libs: run ./gradlew bootJar, or copy build/libs/spexregister-migration.jar there" >&2
+    ls -la "$libs" >&2 2>/dev/null || true
+    exit 1
+  fi
+  jar="${jars[0]}"
+fi
+
 mkdir -p "$work"
 exec docker run --rm -i \
   --network "${DOCKER_NETWORK:-bridge}" \
@@ -29,6 +45,6 @@ exec docker run --rm -i \
   -e WORK_ROOT=/work \
   ${archive_args[@]+"${archive_args[@]}"} \
   -v "$work:/work" \
-  -v "$here/build/libs:/app:ro" \
+  -v "$jar:/app/spexregister-migration.jar:ro" \
   eclipse-temurin:25-jre \
   java -jar /app/spexregister-migration.jar "$@"
