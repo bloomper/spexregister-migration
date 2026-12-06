@@ -252,9 +252,8 @@ public class SpexregisterProposer {
         account.put("passwordHash", u.getPassword());
         account.put("passwordSalt", u.getPasswordSalt());
 
-        final Map<String, Object> record = record(PREFIX + "user:" + u.getId(),
-                "state", "active".equals(u.getState()) ? "ACTIVE" : "INACTIVE",
-                "account", account);
+        // Whether the account is enabled lives in Keycloak (Medlemskap manages it); Spexregister keeps no user state
+        final Map<String, Object> record = record(PREFIX + "user:" + u.getId(), "account", account);
 
         if (u.getSpexareId() != null) {
             record.put("spexare", spexareKey(u.getSpexareId()));
