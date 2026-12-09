@@ -45,6 +45,26 @@ class ArchiveSheetsTest {
         assertThat(contents.notes()).isEmpty();
     }
 
+    @Test
+    void readsTheArchivesOwnPlayedByHeaders() throws IOException {
+        // Every sheet in the archive says "Spelades av" and "Spelades av i nyupps.", not the spec's names
+        final Path spex = root.resolve("1995 Snorre");
+
+        xlsx(spex.resolve("Karaktärer/Karaktärsbeskrivningar/Primär Karaktärsbeskrivningar/Karaktärer - 1995 Snorre.xlsx"),
+                new String[]{"Roll", "Beskrivning", "Spelades av", "Spelades av i nyupps."},
+                new String[]{"Snorre", "Skald", "Bob", "Nylon"});
+        xlsx(spex.resolve("Karaktärer/Karaktärsbeskrivningar/Primär Karaktärsbeskrivningar/Utan skådespelare.xlsx"),
+                new String[]{"Roll", "Beskrivning"},
+                new String[]{"Snorre", "Skald"});
+
+        final ArchiveSheets.Contents contents = ArchiveSheets.read(root);
+
+        assertThat(contents.played()).containsExactly(new ArchiveSheets.Played("1995 Snorre",
+                "1995 Snorre/Karaktärer/Karaktärsbeskrivningar/Primär Karaktärsbeskrivningar/Karaktärer - 1995 Snorre.xlsx", 2, "Snorre", "Bob", "Nylon"));
+        assertThat(contents.notes()).containsExactly(
+                "1995 Snorre/Karaktärer/Karaktärsbeskrivningar/Primär Karaktärsbeskrivningar/Utan skådespelare.xlsx: no columns Roll and Spelades av, left out");
+    }
+
     private static void xlsx(final Path file, final String[]... rows) throws IOException {
         Files.createDirectories(file.getParent());
         try (XSSFWorkbook workbook = new XSSFWorkbook(); OutputStream out = Files.newOutputStream(file)) {

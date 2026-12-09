@@ -25,8 +25,9 @@ import java.util.stream.Stream;
  * The two kinds of sheet in FGV's file archive that {@code fgv-content-migration} leaves to this migration
  * (spexregister-spec, docs/migration.md, 6), read from the copy the content migration reads: per spex folder
  * {@code <year> <title>}, {@code Allmänt/Poster i Spexet/*.xlsx} (Post | Person | Nyuppsättning) and
- * {@code Karaktärer/Karaktärsbeskrivningar/Primär …/*.xlsx} (Roll | Beskrivning | Spelad av | Spelad av (nyupp)).
- * Columns are found by their headers, so they may be in any order.
+ * {@code Karaktärer/Karaktärsbeskrivningar/Primär …/*.xlsx} (Roll | Beskrivning | Spelades av | Spelades av i nyupps.;
+ * the spec's names Spelad av and Spelad av (nyupp) are read too). Columns are found by their headers, so they may be in
+ * any order.
  */
 @Slf4j
 public final class ArchiveSheets {
@@ -85,10 +86,11 @@ public final class ArchiveSheets {
                 for (final Path xlsx : sheets(Optional.of(primary))) {
                     final List<List<String>> rows = rows(xlsx);
                     final int character = column(rows, "Roll");
-                    final int playedBy = column(rows, "Spelad av");
-                    final int revival = column(rows, "Spelad av (nyupp)");
+                    final int playedBy = column(rows, "Spelades av", "Spelad av");
+                    final int revival = column(rows, "Spelades av i nyupps.", "Spelad av (nyupp)");
 
                     if (character < 0 || playedBy < 0) {
+                        notes.add(relative(root, xlsx) + ": no columns Roll and Spelades av, left out");
                         continue;
                     }
                     for (int r = 1; r < rows.size(); r++) {
@@ -143,17 +145,22 @@ public final class ArchiveSheets {
         return rows;
     }
 
-    /** The column whose header is the name, ignoring case, spacing and diacritics; -1 when there is none. */
-    private static int column(final List<List<String>> rows, final String header) {
+    /**
+     * The column whose header is one of the names, the first name found first, ignoring case, spacing and diacritics;
+     * -1 when there is none.
+     */
+    private static int column(final List<List<String>> rows, final String... names) {
         if (rows.isEmpty()) {
             return -1;
         }
 
         final List<String> headers = rows.getFirst();
 
-        for (int c = 0; c < headers.size(); c++) {
-            if (BaseDataMapping.normalize(headers.get(c)).equals(BaseDataMapping.normalize(header))) {
-                return c;
+        for (final String name : names) {
+            for (int c = 0; c < headers.size(); c++) {
+                if (BaseDataMapping.normalize(headers.get(c)).equals(BaseDataMapping.normalize(name))) {
+                    return c;
+                }
             }
         }
         return -1;
