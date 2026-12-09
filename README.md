@@ -9,7 +9,7 @@ knows their tables, like `fgv-content-migration` and `fgv-revival-migration`. Ke
 made with the admin client `fgv-admin`, with their legacy password hashes.
 
 It also reads the two kinds of sheet in FGV's file archive that `fgv-content-migration` leaves to it: *Poster i Spexet*
-(who held which task) and the characters' *Spelad av* (who played whom). They add activities and actors' characters
+(who held which task) and the characters' *Spelades av* (who played whom). They add activities and actors' characters
 to the spexare the old database has; nobody is created from them.
 
 Base data (spex, revivals, categories, tasks) is not migrated: Spexipedia starts with it, with fixed ids, and
@@ -65,13 +65,13 @@ whose category and name do. A file of the same name in `work/rules/` replaces th
   cannot: an id, `Category / Name` or a name, several joined by ` + `, or `skip`. A name several categories have (an
   instrument) is the one in the orchestra the old database has in that spex.
 - **A person** is a spexare whose nickname or full name, else first name or first name and initial, is the name:
-  first among those the old database has in that spex (for *Spelad av*: its actors there), then in the spex of the two
+  first among those the old database has in that spex (for *Spelades av*: its actors there), then in the spex of the two
   years around it. Exactly one must match. The rest are in `work/archive-people.tsv`: fill in the old spexare id, or
   `skip`, and save it as `work/rules/archive-people.tsv`. That file names people, so it lives only in `work/`.
 - A row the old database already has gives nothing new. Only rows that match are sent.
 - **Played by** needs Spexipedia's characters, which `fgv-content-migration` makes: run it first. An actor the old
   database has gets the character on its actor; a spexare it has no actor for in that spex gets an actor of
-  `migration.actor-task-id` (Ensemble / Ensemblist) with vocal *unknown*. *Spelad av (nyupp)* does not say which
+  `migration.actor-task-id` (Ensemble / Ensemblist) with vocal *unknown*. *Spelades av i nyupps.* does not say which
   revival, so it is not migrated.
 
 ## Running
